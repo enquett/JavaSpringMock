@@ -9,12 +9,19 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.slf4j.Logger;
-
-import java.math.BigDecimal;
+import java.math.*;
+import java.math.BigDecimal.*;
 
 @RestController
 
 public class MainController {
+
+//    функция, которая возвращает рандомный баланс
+    public static BigDecimal getRandomBalance(int limit)
+    {
+        BigDecimal randomBalance = new BigDecimal(Math.random() * limit);
+        return randomBalance.setScale(2, RoundingMode.HALF_UP);
+    }
 
     private Logger log = LoggerFactory.getLogger(MainController.class);
 
@@ -31,25 +38,28 @@ public class MainController {
             String clientId = requestDTO.getClientId();
             String rqUID = requestDTO.getRqUID();
             String currency;
+            BigDecimal balance;
             char firstDigit = clientId.charAt(0);
             BigDecimal maxLimit;
             if (firstDigit == '8') {
                 maxLimit = new BigDecimal(2000.00);
                 currency = new String("US");
+                balance = getRandomBalance(maxLimit.intValue());
             } else if (firstDigit == '9') {
                 maxLimit = new BigDecimal(1000.00);
                 currency = new String("EU");
+                balance = getRandomBalance(maxLimit.intValue());
             } else {
                 maxLimit = new BigDecimal(10000.00);
                 currency = new String("RUB");
+                balance = getRandomBalance(maxLimit.intValue());
             }
             ResponseDTO responseDTO = new ResponseDTO();
             responseDTO.setRqUID(rqUID);
             responseDTO.setClientId(clientId);
             responseDTO.setAccount(requestDTO.getAccount());
-            System.out.println(currency);
             responseDTO.setCurrency(currency);
-            responseDTO.setBalance(new BigDecimal(777));
+            responseDTO.setBalance(balance);
             responseDTO.setMaxLimit(maxLimit);
 
             log.error("********** RequestDTO **********" + mapper.writerWithDefaultPrettyPrinter().writeValueAsString(requestDTO));
